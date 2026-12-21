@@ -62,3 +62,12 @@ class ExpenseTracker:
                 raise ValueError("Index is invalid.")
         else:
             raise ValueError("Index is invalid.")
+
+    def find_transactions_by_category(self, category):
+
+        transactions_by_category = []
+        self._validate_text(category, "Category")
+        for transaction in self.transactions:
+            if transaction["category"] == category:
+                transactions_by_category.append(transaction)
+        return transactions_by_category

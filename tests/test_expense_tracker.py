@@ -108,3 +108,22 @@ def test_invalid_floating_point_amount(floating_point):
         tracker.add_transaction("Groceries", floating_point, "Food")
 
     assert tracker.transactions == []
+
+def test_find_transactions_by_category(tracker_with_transactions):
+    tracker = tracker_with_transactions
+    original_transactions = tracker.transactions.copy()
+
+    food_transactions = tracker.find_transactions_by_category("Food")
+    utilities_transactions = tracker.find_transactions_by_category("Utilities")
+
+    assert len(food_transactions) == 2
+    assert [t["description"] for t in food_transactions] == ["Groceries", "Lunch"]
+    assert tracker.transactions == original_transactions
+
+    assert utilities_transactions == []
+
+    with pytest.raises(ValueError):
+        tracker.find_transactions_by_category("   ")
+
+    with pytest.raises(ValueError):
+        tracker.find_transactions_by_category(None)
