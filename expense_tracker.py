@@ -1,4 +1,5 @@
 import math
+import json
 
 
 class ExpenseTracker:
@@ -12,11 +13,14 @@ class ExpenseTracker:
             raise ValueError(f"{field_name} cannot be empty.")
 
     def _validate_amount(self, amount):
-        if isinstance(amount, (int, float)) and not isinstance(amount, bool) and math.isfinite(amount):
-            if amount <= 0:
-                raise ValueError("Amount is invalid.")
-        else:
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)):
             raise ValueError("Amount is invalid.")
+        if amount <= 0:
+            raise ValueError("Amount is invalid.")
+        if isinstance(amount, float):
+            if not math.isfinite(amount):
+                raise ValueError("Amount is invalid.")
+
     #Task 2 — Add methods
     #Method A: add_transaction()
     def add_transaction(self, description, amount, category):
@@ -71,3 +75,22 @@ class ExpenseTracker:
             if transaction["category"] == category:
                 transactions_by_category.append(transaction)
         return transactions_by_category
+
+    def save_transactions_to_json(self, file_path):
+        with open(file_path, 'w', encoding='utf-8') as json_file:
+            json.dump(self.transactions, json_file, indent=4)
+
+    def load_transactions_from_json(self, file_path):
+        with open(file_path, 'r', encoding='utf-8') as json_file:
+            data = json.load(json_file)
+            if not isinstance(data, list):
+                raise ValueError("JSON file must contain a list of transactions.")
+            for transaction in data:
+                if not isinstance(transaction, dict):
+                    raise ValueError("Each transaction must be a dictionary.")
+                if "description" not in transaction or "amount" not in transaction or "category" not in transaction:
+                    raise ValueError("Each transaction must have 'description', 'amount', and 'category' keys.")
+                self._validate_text(transaction["description"], "Description")
+                self._validate_amount(transaction["amount"])
+                self._validate_text(transaction["category"], "Category")
+            self.transactions = data
